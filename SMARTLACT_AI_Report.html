@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SMARTLACT AI — Project Report</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',sans-serif; color:#1e293b; line-height:1.7; padding:40px 60px; max-width:900px; margin:auto; }
+  @media print { body { padding:20px 40px; font-size:11pt; } .page-break { page-break-before:always; } }
+  h1 { font-size:2.2em; font-weight:800; color:#0f172a; border-bottom:4px solid #6366f1; padding-bottom:10px; margin-bottom:6px; }
+  h2 { font-size:1.5em; font-weight:700; color:#4f46e5; margin-top:35px; margin-bottom:12px; border-left:4px solid #6366f1; padding-left:12px; }
+  h3 { font-size:1.15em; font-weight:600; color:#1e293b; margin-top:20px; margin-bottom:8px; }
+  p, li { font-size:0.95em; margin-bottom:6px; }
+  ul, ol { padding-left:22px; margin-bottom:12px; }
+  table { width:100%; border-collapse:collapse; margin:12px 0 20px 0; font-size:0.9em; }
+  th { background:#6366f1; color:#fff; padding:10px 12px; text-align:left; font-weight:600; }
+  td { padding:8px 12px; border-bottom:1px solid #e2e8f0; }
+  tr:nth-child(even) { background:#f8fafc; }
+  .subtitle { color:#64748b; font-size:1em; margin-bottom:30px; }
+  .badge { display:inline-block; background:#eef2ff; color:#4f46e5; padding:2px 10px; border-radius:12px; font-size:0.8em; font-weight:600; margin:2px; }
+  .highlight { background:#fef3c7; padding:12px 16px; border-left:4px solid #f59e0b; border-radius:0 8px 8px 0; margin:14px 0; }
+  .code { background:#f1f5f9; padding:2px 6px; border-radius:4px; font-family:monospace; font-size:0.88em; }
+  .card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:16px; margin:12px 0; }
+  .qna { background:#faf5ff; border:1px solid #e9d5ff; border-radius:10px; padding:14px 16px; margin:10px 0; }
+  .qna strong { color:#7c3aed; }
+  .toc a { color:#4f46e5; text-decoration:none; }
+  .toc li { margin-bottom:4px; }
+  .flow-box { display:inline-block; background:#eef2ff; border:2px solid #6366f1; border-radius:10px; padding:8px 16px; margin:4px; font-weight:600; font-size:0.9em; }
+  .arrow { display:inline-block; margin:0 6px; color:#6366f1; font-weight:bold; }
+</style>
+</head>
+<body>
+
+<h1>🐄 SMARTLACT AI</h1>
+<p class="subtitle">Bovine Mammary B-Mode Sonogram Analysis Platform — Complete Project Report</p>
+
+<h2>📋 Table of Contents</h2>
+<ol class="toc">
+  <li><a href="#overview">Project Overview</a></li>
+  <li><a href="#tech">Technology Stack</a></li>
+  <li><a href="#arch">System Architecture</a></li>
+  <li><a href="#workflow">Workflow</a></li>
+  <li><a href="#frontend">Frontend Details</a></li>
+  <li><a href="#backend">Backend Details</a></li>
+  <li><a href="#ml">ML Model Details</a></li>
+  <li><a href="#training">Training Pipeline</a></li>
+  <li><a href="#inference">Inference Pipeline</a></li>
+  <li><a href="#db">Database Design</a></li>
+  <li><a href="#docker">Docker & Deployment</a></li>
+  <li><a href="#why">Why These Choices?</a></li>
+  <li><a href="#qa">Interview Q&A</a></li>
+</ol>
+
+<div class="page-break"></div>
+
+<h2 id="overview">1. Project Overview</h2>
+<p><strong>SMARTLACT AI (DairySonogram)</strong> is a full-stack web application that uses deep learning to classify bovine mammary B-mode ultrasound sonograms into milk yield categories. Dairy farmers/veterinarians upload sonogram images, and the AI model predicts the lactation stage of the cow with a confidence score.</p>
+
+<h3>Problem Statement</h3>
+<p>Manual assessment of cow lactation stages from ultrasound images is time-consuming, subjective, and requires expert knowledge. This system automates classification using CNNs, enabling faster and more consistent diagnostics.</p>
+
+<h3>Output Classes (4 Categories)</h3>
+<table>
+  <tr><th>Class</th><th>Description</th></tr>
+  <tr><td>Dry Period</td><td>Non-lactating phase, mammary gland at rest</td></tr>
+  <tr><td>Peri-partum</td><td>Around calving — transitioning into/out of lactation</td></tr>
+  <tr><td>Late Lactation</td><td>Declining milk production phase</td></tr>
+  <tr><td>Peak Lactation</td><td>Maximum milk yield phase</td></tr>
+</table>
+
+<h2 id="tech">2. Technology Stack</h2>
+<table>
+  <tr><th>Layer</th><th>Technology</th><th>Version</th></tr>
+  <tr><td>Frontend</td><td>React, Vite, TailwindCSS, Axios, React Router, Recharts</td><td>React 19, Vite 8</td></tr>
+  <tr><td>Backend API</td><td>Express.js (Node.js)</td><td>Express 5</td></tr>
+  <tr><td>Auth</td><td>JWT (jsonwebtoken), bcryptjs</td><td>JWT 9, bcrypt 3</td></tr>
+  <tr><td>File Upload</td><td>Multer</td><td>2.1</td></tr>
+  <tr><td>Task Queue</td><td>Celery-Node + Redis</td><td>Celery 0.5, Redis 7</td></tr>
+  <tr><td>ML Inference</td><td>PyTorch, OpenCV, PIL</td><td>PyTorch (latest)</td></tr>
+  <tr><td>ML Training</td><td>TensorFlow/Keras, scikit-learn</td><td>TF 2.x</td></tr>
+  <tr><td>Database</td><td>MongoDB + Mongoose ODM</td><td>Mongoose 9</td></tr>
+  <tr><td>Containerization</td><td>Docker Compose</td><td>3.8</td></tr>
+  <tr><td>PDF Reports</td><td>jsPDF + jspdf-autotable</td><td>2.5</td></tr>
+</table>
+
+<h2 id="arch">3. System Architecture</h2>
+<div class="card">
+  <p style="text-align:center; margin-bottom:10px;"><strong>5-Tier Layered Architecture</strong></p>
+  <p style="text-align:center;">
+    <span class="flow-box">🖥️ React SPA<br><small>Port 5173</small></span>
+    <span class="arrow">→</span>
+    <span class="flow-box">⚡ Express API<br><small>Port 5000</small></span>
+    <span class="arrow">→</span>
+    <span class="flow-box">📬 Redis + Celery<br><small>Port 6379</small></span>
+    <span class="arrow">→</span>
+    <span class="flow-box">🧠 Python CNN<br><small>ResNet18</small></span>
+    <span class="arrow">→</span>
+    <span class="flow-box">💾 MongoDB<br><small>Port 27017</small></span>
+  </p>
+</div>
+
+<h3>Architecture Layers</h3>
+<ol>
+  <li><strong>Client Layer:</strong> React SPA served via Vite dev server</li>
+  <li><strong>API Gateway:</strong> Express.js REST API with JWT auth middleware</li>
+  <li><strong>Task Queue:</strong> Redis as message broker, Celery-Node worker for async jobs</li>
+  <li><strong>ML Engine:</strong> Python script spawned as child process for inference</li>
+  <li><strong>Data Layer:</strong> MongoDB for users/history, local disk for uploaded images</li>
+</ol>
+
+<h2 id="workflow">4. Workflow (End-to-End)</h2>
+<div class="card">
+  <ol>
+    <li><strong>User registers/logs in</strong> → JWT token stored in HTTP-only cookie</li>
+    <li><strong>User uploads sonogram</strong> → Multer saves to <span class="code">uploads/</span> folder</li>
+    <li><strong>History record created</strong> → MongoDB entry with status "Pending"</li>
+    <li><strong>Task queued</strong> → Celery sends <span class="code">predictImage</span> task to Redis</li>
+    <li><strong>Worker picks up task</strong> → Updates status to "Processing"</li>
+    <li><strong>Worker spawns Python</strong> → Runs <span class="code">predict.py</span> with image path</li>
+    <li><strong>CNN processes image</strong> → CLAHE → ResNet18 → TTA → Temperature scaling</li>
+    <li><strong>Result saved</strong> → MongoDB updated with prediction + confidence + "Completed"</li>
+    <li><strong>User views result</strong> → Dashboard shows class, confidence %, and history</li>
+  </ol>
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="frontend">5. Frontend Details</h2>
+<h3>Pages</h3>
+<table>
+  <tr><th>Page</th><th>Route</th><th>Purpose</th></tr>
+  <tr><td>Landing</td><td>/</td><td>Public page with login/register modals</td></tr>
+  <tr><td>Home</td><td>/home</td><td>Dashboard — stats, charts (Recharts), recent scans</td></tr>
+  <tr><td>Upload</td><td>/upload</td><td>Drag-and-drop sonogram upload (react-dropzone)</td></tr>
+  <tr><td>History</td><td>/history</td><td>All predictions with filters, delete, PDF export</td></tr>
+  <tr><td>About</td><td>/about</td><td>Project info and team details</td></tr>
+</table>
+
+<h3>Shared Components</h3>
+<ul>
+  <li><strong>Navbar</strong> — Navigation with active route highlighting</li>
+  <li><strong>AuthModal</strong> — Login/Register form with validation</li>
+  <li><strong>UserProfile</strong> — Displays logged-in user info</li>
+</ul>
+
+<h3>Auth Flow</h3>
+<p>On app load, <span class="code">App.jsx</span> calls <span class="code">GET /api/auth/check</span>. If authenticated, user is redirected to <span class="code">/home</span>. All inner routes are wrapped in <span class="code">&lt;ProtectedRoute&gt;</span> which redirects unauthenticated users to <span class="code">/</span>.</p>
+
+<h2 id="backend">6. Backend Details</h2>
+<h3>API Endpoints</h3>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Purpose</th></tr>
+  <tr><td>POST</td><td>/api/auth/register</td><td>No</td><td>Create new user</td></tr>
+  <tr><td>POST</td><td>/api/auth/login</td><td>No</td><td>Login, set JWT cookie</td></tr>
+  <tr><td>POST</td><td>/api/auth/logout</td><td>No</td><td>Clear JWT cookie</td></tr>
+  <tr><td>GET</td><td>/api/auth/check</td><td>Yes</td><td>Verify current session</td></tr>
+  <tr><td>POST</td><td>/api/upload</td><td>Yes</td><td>Upload images (max 5)</td></tr>
+  <tr><td>GET</td><td>/api/history</td><td>Yes</td><td>Fetch user's predictions</td></tr>
+  <tr><td>GET</td><td>/api/history/stats</td><td>Yes</td><td>Dashboard statistics</td></tr>
+  <tr><td>DELETE</td><td>/api/history/:id</td><td>Yes</td><td>Delete a history record</td></tr>
+</table>
+
+<h3>Middleware Pipeline</h3>
+<p><span class="code">CORS → JSON Parser → Cookie Parser → Request Logger → JWT Auth → Multer (uploads)</span></p>
+
+<h3>Security</h3>
+<ul>
+  <li>Passwords hashed with <strong>bcryptjs</strong> (salt rounds: 10)</li>
+  <li>JWT stored in <strong>HTTP-only cookies</strong> (7-day expiry) — prevents XSS theft</li>
+  <li>Auth middleware checks both cookies and Bearer headers</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2 id="ml">7. ML Model Details</h2>
+
+<h3>Production Model: ResNet18 (PyTorch)</h3>
+<div class="card">
+  <table>
+    <tr><th>Property</th><th>Value</th></tr>
+    <tr><td>Architecture</td><td>ResNet18 with custom FC head</td></tr>
+    <tr><td>FC Head</td><td>Dropout(0.5) → Linear(512, 4)</td></tr>
+    <tr><td>Input Size</td><td>224 × 224 × 3 (RGB)</td></tr>
+    <tr><td>Output</td><td>4 classes (softmax)</td></tr>
+    <tr><td>File</td><td>model.pth (~44 MB)</td></tr>
+    <tr><td>Framework</td><td>PyTorch</td></tr>
+  </table>
+</div>
+
+<h3>Training Model: MobileNetV2 (TensorFlow/Keras)</h3>
+<div class="card">
+  <table>
+    <tr><th>Property</th><th>Value</th></tr>
+    <tr><td>Base Model</td><td>MobileNetV2 (ImageNet pretrained)</td></tr>
+    <tr><td>Fine-tuning</td><td>Last 20 layers unfrozen</td></tr>
+    <tr><td>Head</td><td>GlobalAvgPool → BatchNorm → Dense(128, ReLU, L2=0.005) → Dropout(0.4) → Dense(5, softmax)</td></tr>
+    <tr><td>Optimizer</td><td>Adam (lr=1e-4, fine-tune: 1e-5)</td></tr>
+    <tr><td>Loss</td><td>Sparse Categorical Crossentropy</td></tr>
+    <tr><td>Checkpoints</td><td>bovine_cnn_transfer.h5, bovine_cnn_finetuned.h5</td></tr>
+  </table>
+</div>
+
+<h2 id="training">8. Training Pipeline</h2>
+<h3>Dataset</h3>
+<ul>
+  <li><strong>Source:</strong> B-mode sonograms of bovine mammary gland (~820 MB)</li>
+  <li><strong>Structure:</strong> Organized by cow ID folders, PNG images</li>
+  <li><strong>Labels:</strong> Derived from <span class="code">milk_yield_labels.csv</span> using stage number + daily milk yield (DMY)</li>
+</ul>
+
+<h3>Labeling Logic (5 classes during training)</h3>
+<table>
+  <tr><th>Class</th><th>Rule</th></tr>
+  <tr><td>High Lactation</td><td>DMY &gt; 45</td></tr>
+  <tr><td>Peak Lactation</td><td>Stages 14-17</td></tr>
+  <tr><td>Dry Period</td><td>Stages 4-7</td></tr>
+  <tr><td>Late Lactation</td><td>Stages 1-3</td></tr>
+  <tr><td>Peri-partum</td><td>Stages 8-13</td></tr>
+</table>
+
+<h3>Data Augmentation</h3>
+<p>RandomFlip, RandomRotation(0.2), RandomZoom(0.2), RandomTranslation(0.1), RandomContrast(0.2), RandomBrightness(0.2)</p>
+
+<h3>Callbacks</h3>
+<ul>
+  <li><strong>EarlyStopping:</strong> patience=7, restore best weights</li>
+  <li><strong>ReduceLROnPlateau:</strong> factor=0.5, patience=3, min_lr=1e-6</li>
+  <li><strong>ModelCheckpoint:</strong> save best on val_accuracy</li>
+</ul>
+
+<h2 id="inference">9. Inference Pipeline</h2>
+<div class="card">
+  <p style="text-align:center;">
+    <span class="flow-box">Raw Sonogram</span>
+    <span class="arrow">→</span>
+    <span class="flow-box">CLAHE Enhancement</span>
+    <span class="arrow">→</span>
+    <span class="flow-box">Resize 224×224</span>
+    <span class="arrow">→</span>
+    <span class="flow-box">ImageNet Normalize</span>
+    <span class="arrow">→</span>
+    <span class="flow-box">ResNet18</span>
+    <span class="arrow">→</span>
+    <span class="flow-box">TTA (Orig+Flip)</span>
+    <span class="arrow">→</span>
+    <span class="flow-box">Bias + Temp Scaling</span>
+    <span class="arrow">→</span>
+    <span class="flow-box">Prediction</span>
+  </p>
+</div>
+
+<h3>Key Techniques</h3>
+<ul>
+  <li><strong>CLAHE</strong> (Contrast Limited Adaptive Histogram Equalization): Enhances local contrast in grayscale ultrasound images, making tissue textures more distinguishable</li>
+  <li><strong>Test-Time Augmentation (TTA):</strong> Averages predictions on original + horizontally flipped image for robustness</li>
+  <li><strong>Bias Correction:</strong> Vector <span class="code">[-1.0, 1.5, -0.3, 0.8]</span> applied to logits to counteract class imbalance in training data</li>
+  <li><strong>Temperature Scaling (T=0.35):</strong> Sharpens softmax output for higher-confidence predictions</li>
+  <li><strong>Model Caching:</strong> Weights loaded once into memory, reused for all subsequent predictions</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2 id="db">10. Database Design</h2>
+<h3>User Schema</h3>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Constraints</th></tr>
+  <tr><td>name</td><td>String</td><td>Required</td></tr>
+  <tr><td>email</td><td>String</td><td>Required, Unique</td></tr>
+  <tr><td>password</td><td>String</td><td>Required (bcrypt hashed)</td></tr>
+  <tr><td>timestamps</td><td>Auto</td><td>createdAt, updatedAt</td></tr>
+</table>
+
+<h3>History Schema</h3>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Details</th></tr>
+  <tr><td>user</td><td>ObjectId (ref: User)</td><td>Foreign key</td></tr>
+  <tr><td>imageUrl</td><td>String</td><td>URL to uploaded image</td></tr>
+  <tr><td>prediction</td><td>String</td><td>Class label (default: "Pending")</td></tr>
+  <tr><td>confidence</td><td>Number</td><td>0-100 percentage</td></tr>
+  <tr><td>status</td><td>Enum</td><td>Pending | Processing | Completed | Failed</td></tr>
+  <tr><td>timestamps</td><td>Auto</td><td>createdAt, updatedAt</td></tr>
+</table>
+
+<h2 id="docker">11. Docker & Deployment</h2>
+<table>
+  <tr><th>Service</th><th>Image</th><th>Port</th></tr>
+  <tr><td>mongodb</td><td>mongo:latest</td><td>27017 (internal)</td></tr>
+  <tr><td>redis</td><td>redis:7-alpine</td><td>6379 (internal)</td></tr>
+  <tr><td>backend</td><td>Custom Dockerfile</td><td>5000 (exposed)</td></tr>
+  <tr><td>frontend</td><td>Custom Dockerfile</td><td>5173 → 80</td></tr>
+</table>
+<p>Run locally: <span class="code">npm start</span> (uses concurrently to start backend + frontend)</p>
+
+<div class="page-break"></div>
+
+<h2 id="why">12. Why These Choices? (Design Rationale)</h2>
+
+<div class="qna">
+<strong>Q: Why ResNet18 and not a deeper model like ResNet50/VGG16?</strong><br>
+ResNet18 is lightweight (~44MB), fast for inference, and sufficient for a 4-class problem with limited data. Deeper models would overfit on a small ultrasound dataset and slow down real-time predictions.
+</div>
+
+<div class="qna">
+<strong>Q: Why MobileNetV2 for training but ResNet18 for production?</strong><br>
+MobileNetV2 (TensorFlow) was used initially for transfer learning experiments. ResNet18 (PyTorch) was later adopted for production because PyTorch offers more flexible inference control (TTA, manual logit manipulation). Both were tested; ResNet18 gave better class-balanced results.
+</div>
+
+<div class="qna">
+<strong>Q: Why Transfer Learning instead of training from scratch?</strong><br>
+The dataset (~820MB of sonograms) is relatively small for training a CNN from scratch. Transfer learning leverages ImageNet-pretrained features (edges, textures) and requires far fewer epochs to converge, reducing overfitting risk significantly.
+</div>
+
+<div class="qna">
+<strong>Q: Why CLAHE preprocessing?</strong><br>
+Ultrasound images have low contrast and variable brightness. CLAHE enhances local contrast without amplifying noise, making tissue boundaries clearer for the CNN to detect patterns. It's the standard preprocessing for medical ultrasound images.
+</div>
+
+<div class="qna">
+<strong>Q: Why async processing with Celery+Redis instead of synchronous?</strong><br>
+CNN inference takes 2-5 seconds. Synchronous processing would block the Express server, causing timeouts for other users. Celery+Redis decouples heavy ML work from the API, allowing the server to handle many concurrent uploads without blocking.
+</div>
+
+<div class="qna">
+<strong>Q: Why MongoDB over SQL (PostgreSQL/MySQL)?</strong><br>
+The data model is simple (Users + History) with no complex joins. MongoDB's flexible schema is ideal for evolving prediction fields. Its JSON-native format integrates naturally with the Node.js/Express stack.
+</div>
+
+<div class="qna">
+<strong>Q: Why JWT in HTTP-only cookies instead of localStorage?</strong><br>
+HTTP-only cookies cannot be accessed by JavaScript, preventing XSS (Cross-Site Scripting) attacks from stealing tokens. localStorage is vulnerable to XSS. This is a security best practice for web authentication.
+</div>
+
+<div class="qna">
+<strong>Q: Why Test-Time Augmentation (TTA)?</strong><br>
+A single forward pass can be sensitive to image orientation. By averaging predictions from original + flipped versions, TTA reduces variance and improves prediction robustness, especially for ultrasound images where left/right orientation is arbitrary.
+</div>
+
+<div class="qna">
+<strong>Q: Why Temperature Scaling?</strong><br>
+Neural networks are often overconfident. Temperature scaling (T=0.35, which sharpens) is used here because the model was under-confident after TTA averaging. It calibrates confidence scores to be more decisive, which is important for clinical applications.
+</div>
+
+<div class="qna">
+<strong>Q: Why Bias Correction on logits?</strong><br>
+The training data has class imbalance — some lactation stages have far more samples. The bias vector compensates for this by boosting under-represented classes and dampening over-represented ones, preventing the model from always predicting the majority class.
+</div>
+
+<div class="qna">
+<strong>Q: Why React + Vite over Next.js or plain HTML?</strong><br>
+React provides component-based architecture for a complex SPA with auth, routing, dashboards, and dynamic data. Vite offers blazing-fast hot reload during development. Next.js would add unnecessary SSR complexity since this is a client-rendered dashboard app.
+</div>
+
+<div class="qna">
+<strong>Q: Why spawn a Python child process instead of using a Python microservice?</strong><br>
+Simplicity. A separate Flask/FastAPI service would require additional Docker containers, networking, and health checks. Spawning Python directly from Node.js is simpler to deploy and debug for a project of this scale. The model is cached in memory for performance.
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="qa">13. Interview / Presentation Q&A</h2>
+
+<div class="qna">
+<strong>Q: What is the accuracy of your model?</strong><br>
+The model achieves approximately 80% accuracy on the validation set. Given the small dataset and similarity between ultrasound images across classes, this is a strong result. Further improvement would require more training data or domain-specific architectures.
+</div>
+
+<div class="qna">
+<strong>Q: How do you handle model failures gracefully?</strong><br>
+The system has a <strong>mock fallback</strong>. If the Python process fails (missing dependencies, model file not found), the Celery worker generates a mock prediction with random class and 85-99% confidence. This ensures the UI always works during demos/development.
+</div>
+
+<div class="qna">
+<strong>Q: How does authentication work?</strong><br>
+User registers with name/email/password → password hashed with bcrypt → JWT signed with secret → stored in HTTP-only cookie → every protected API request verifies the JWT via middleware → token expires after 7 days.
+</div>
+
+<div class="qna">
+<strong>Q: What happens when a user uploads an image?</strong><br>
+1) Multer saves to disk 2) History record created in MongoDB (status: Pending) 3) Celery task queued via Redis 4) Worker picks up task, spawns Python 5) Python runs CLAHE + ResNet18 + TTA 6) Result saved to MongoDB 7) Frontend polls/fetches the updated result.
+</div>
+
+<div class="qna">
+<strong>Q: Can the system handle multiple concurrent users?</strong><br>
+Yes. The async Celery queue ensures ML tasks don't block the API server. Multiple users can upload simultaneously — each upload creates a separate queued task. Redis handles task ordering and distribution.
+</div>
+
+<div class="qna">
+<strong>Q: What are the limitations?</strong><br>
+1) Small dataset limits model generalization 2) Single-server deployment (not horizontally scaled) 3) No real-time WebSocket updates (frontend polls for results) 4) Model trained on specific breed/equipment — may not generalize to other setups 5) No HTTPS in development mode.
+</div>
+
+<div class="qna">
+<strong>Q: What would you improve with more time?</strong><br>
+1) Larger, more diverse dataset 2) WebSocket for real-time status updates 3) Model versioning and A/B testing 4) Grad-CAM heatmaps showing which image regions influenced the prediction 5) Kubernetes deployment for scaling 6) CI/CD pipeline with automated testing.
+</div>
+
+<div class="qna">
+<strong>Q: How is the project containerized?</strong><br>
+Docker Compose orchestrates 4 services: MongoDB, Redis, Backend (Node.js + Python), Frontend (Vite build served via Nginx). A single <span class="code">docker-compose up</span> starts the entire stack. Environment variables are injected via the compose file.
+</div>
+
+<div class="qna">
+<strong>Q: Explain the data flow from image to prediction.</strong><br>
+Image → Multer (disk save) → MongoDB (Pending) → Redis queue → Celery worker → Python child process → CLAHE grayscale enhancement → RGB conversion → Resize 224×224 → ImageNet normalization → ResNet18 forward pass → TTA (original + flip averaged) → Bias correction → Temperature-scaled softmax → Class + Confidence → MongoDB (Completed) → React dashboard display.
+</div>
+
+<hr style="margin-top:40px;">
+<p style="text-align:center; color:#94a3b8; font-size:0.85em; margin-top:20px;">
+  SMARTLACT AI — DairySonogram Project Report | Generated April 2026<br>
+  Open this file in a browser → Press Ctrl+P → Save as PDF
+</p>
+
+</body>
+</html>
